@@ -15,8 +15,8 @@ function processmodel(pm)
     includeDesignErrorDetectionTask = false;
     includeFindClones = false;
     includeModelComparisonTask = false;
-    includeSDDTask = true;
-    includeSimulinkWebViewTask = true;
+    includeSDDTask = isempty(getenv('CI'));
+    includeSimulinkWebViewTask = isempty(getenv('CI'));
     includeTestsPerTestCaseTask = true;
     includeMergeTestResultsTask = true;
     includeGenerateCodeTask = true;
