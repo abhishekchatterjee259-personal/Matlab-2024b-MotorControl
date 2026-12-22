@@ -1,27 +1,67 @@
-name: Simple MATLAB CI
+name: Process Advisor CI
 
 on:
   push:
-    branches: [main, Dev, Motor_Control]
+    branches: [main, Dev, ProcessAdvisior]
   pull_request:
-    branches: [main, Dev, Motor_Control]
+    branches: [main, Dev, ProcessAdvisior]
+  workflow_dispatch:
+
+env:
+  MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
 jobs:
-  build:
+  process-advisor:
     runs-on: ubuntu-latest
-
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up MATLAB
-        uses: matlab-actions/setup-matlab@v2
+      - name: Set up MATLAB and Process Advisor products
+        uses: matlab-actions/setup-matlab@v3
         with:
           release: R2024b
+          products: >
+            Simulink
+            Simulink_Check
+            Simulink_Test
+            Simulink_Coverage
+            Simulink_Coder
+            Embedded_Coder
+            MATLAB_Coder
+            MATLAB_Report_Generator
+            Simulink_Report_Generator
+            Stateflow
+            CI/CD_Automation_for_Simulink_Check
+          cache: true
 
-      - name: Verify MATLAB installation
-        uses: matlab-actions/run-command@v2
+      - name: Verify Process Advisor products
+        uses: matlab-actions/run-command@v3
         with:
           command: |
-            disp('MATLAB CI basic test successful.');
+            disp(ver);
+            products = ["Simulink", "Simulink Check", "Simulink Test", "MATLAB Report Generator", "Simulink Report Generator", "CI/CD Automation for Simulink Check", "Stateflow"];
+            for product = products
+              installed = ~isempty(ver(char(product)));
+              fprintf('%s: %s\n', product, mat2str(installed));
+            end
+            assert(~isempty(which('runprocess')), 'Process Advisor runner is unavailable');
+
+      - name: Run Process Advisor checks
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            openProject(fullfile(pwd, 'MotorControl.prj'));
+            runprocess(Force=false, ExitInBatchMode=true, RerunFailedTasks=false, RerunErroredTasks=false, GenerateJUnitForProcess=true);
+
+      - name: Upload Process Advisor results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: process-advisor-results
+          path: |
+            PA_Results/**
+            **/*junit*.xml
+            **/junit*.xml
+          if-no-files-found: warn
