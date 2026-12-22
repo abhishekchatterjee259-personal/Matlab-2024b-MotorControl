@@ -2,9 +2,9 @@ name: Simple MATLAB CI
 
 on:
   push:
-    branches: [main, Dev, yamlMODIFICATION]
+    branches: [main, Dev, ProcessAdvisior]
   pull_request:
-    branches: [main, Dev, yamlMODIFICATION]
+    branches: [main, Dev, ProcessAdvisior]
 
 jobs:
   build:
