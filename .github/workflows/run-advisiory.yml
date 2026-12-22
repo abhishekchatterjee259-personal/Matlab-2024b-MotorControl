@@ -30,9 +30,23 @@ jobs:
             Simulink_Coder
             Embedded_Coder
             MATLAB_Coder
+            MATLAB_Report_Generator
             Simulink_Report_Generator
+            Stateflow
             CI/CD_Automation_for_Simulink_Check
           cache: true
+
+      - name: Verify Process Advisor products
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            disp(ver);
+            products = ["Simulink", "Simulink_Check", "Simulink_Test", "MATLAB_Report_Generator", "Simulink_Report_Generator", "CI/CD Automation for Simulink Check", "Stateflow"];
+            for product = products
+              installed = ~isempty(ver(char(product)));
+              fprintf('%s: %s\n', product, mat2str(installed));
+            end
+            assert(~isempty(which('runprocess')), 'Process Advisor runner is unavailable');
 
       - name: Run Process Advisor checks
         uses: matlab-actions/run-command@v3
