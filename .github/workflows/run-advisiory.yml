@@ -41,7 +41,7 @@ jobs:
         with:
           command: |
             disp(ver);
-            products = ["Simulink", "Simulink_Check", "Simulink_Test", "MATLAB_Report_Generator", "Simulink_Report_Generator", "CI/CD Automation for Simulink Check", "Stateflow"];
+            products = ["Simulink", "Simulink Check", "Simulink Test", "MATLAB Report Generator", "Simulink Report Generator", "CI/CD Automation for Simulink Check", "Stateflow"];
             for product = products
               installed = ~isempty(ver(char(product)));
               fprintf('%s: %s\n', product, mat2str(installed));
