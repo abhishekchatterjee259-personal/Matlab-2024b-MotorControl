@@ -1,15 +1,18 @@
-name: Simple MATLAB CI
+name: Process Advisor CI
 
 on:
   push:
     branches: [main, Dev, ProcessAdvisior]
   pull_request:
     branches: [main, Dev, ProcessAdvisior]
+  workflow_dispatch:
+
+env:
+  MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
 jobs:
-  build:
+  process-advisor:
     runs-on: ubuntu-latest
-
 
     steps:
       - name: Checkout repository
@@ -20,17 +23,20 @@ jobs:
         with:
           release: R2024b
 
-      - name: Verify MATLAB installation
+      - name: Run Process Advisor checks
         uses: matlab-actions/run-command@v2
         with:
           command: |
-            disp('MATLAB CI basic test successful.')
-            version
-            ver
-      - name: Load Project
-        uses: matlab-actions/run-command@v2
+            openProject(fullfile(pwd, 'MotorControl.prj'));
+            runprocess(Force=false, ExitInBatchMode=true, RerunFailedTasks=false, RerunErroredTasks=false, GenerateJUnitForProcess=true);
+
+      - name: Upload Process Advisor results
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          command: |
-            proj=matlab.project.loadProject(fullfile(pwd,'MotorControl.prj'));
-            proj=currentProject
-            disp(['LoadedProject-->',proj.Name]);
+          name: process-advisor-results
+          path: |
+            PA_Results/**
+            **/*junit*.xml
+            **/junit*.xml
+          if-no-files-found: warn
