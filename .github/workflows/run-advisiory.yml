@@ -2,9 +2,9 @@ name: Process Advisor CI
 
 on:
   push:
-    branches: [main, Dev, ProcessAdvisior]
+    branches: [main, Dev, testabhi]
   pull_request:
-    branches: [main, Dev, ProcessAdvisior]
+    branches: [main, Dev, testabhi]
   workflow_dispatch:
 
 env:
@@ -54,6 +54,15 @@ jobs:
           command: |
             openProject(fullfile(pwd, 'MotorControl.prj'));
             runprocess(Force=false, ExitInBatchMode=true, RerunFailedTasks=false, RerunErroredTasks=false, GenerateJUnitForProcess=true);
+
+      - name: Generate Process Advisor PDF report
+        if: always()
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            openProject(fullfile(pwd, 'MotorControl.prj'));
+            report = padv.ProcessAdvisorReportGenerator(Format="pdf", OutputPath=fullfile(pwd, "PA_Results", "ProcessAdvisorReport"));
+            report.generateReport();
 
       - name: Upload Process Advisor results
         if: always()
