@@ -3,12 +3,12 @@ name: MATLAB CI/CT
 on:
   push:
     branches:
-      - main
+      - test
       - dev
       - abhi
   pull_request:
     branches:
-      - abhi
+      - test
       - main
       - dev
 env:
