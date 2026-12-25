@@ -1,24 +1,27 @@
-name: Process Advisor CI/CT
+name: MATLAB CI/CT
 
 on:
   push:
-    branches: [main, Dev, test]
+    branches:
+      - main
+      - dev
+      - abhi
   pull_request:
-    branches: [main, Dev, test]
-  workflow_dispatch:
-
+    branches:
+      - abhi
+      - main
+      - dev
 env:
-  MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
+  MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN}}
 
 jobs:
-  process-advisor:
+  process-advisory-checks:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up MATLAB and Process Advisor products
+      - name: Setup Matlab version R2024b
         uses: matlab-actions/setup-matlab@v3
         with:
           release: R2024b
@@ -36,41 +39,44 @@ jobs:
             CI/CD_Automation_for_Simulink_Check
           cache: true
 
-      - name: Verify Process Advisor products
+      - name: Check Products Installation
         uses: matlab-actions/run-command@v3
         with:
           command: |
             disp(ver);
             products = ["Simulink", "Simulink Check", "Simulink Test", "MATLAB Report Generator", "Simulink Report Generator", "CI/CD Automation for Simulink Check", "Stateflow"];
-            for product = products
-              installed = ~isempty(ver(char(product)));
-              fprintf('%s: %s\n', product, mat2str(installed));
+            for product=products
+               installed = ~isempty(ver(char(product)));
+               fprintf('%s: %s\n', product,mat2str(installed));
             end
-            assert(~isempty(which('runprocess')), 'Process Advisor runner is unavailable');
+            assert(~isempty(which('runprocess')),'Process Advisor runner is unavailable');
 
-      - name: Run Process Advisor checks
+      - name: Run Process Advisor Checks
         uses: matlab-actions/run-command@v3
         with:
           command: |
-            openProject(fullfile(pwd, 'MotorControl.prj'));
-            runprocess(Force=false, ExitInBatchMode=true, RerunFailedTasks=false, RerunErroredTasks=false, GenerateJUnitForProcess=true);
+            openProject(fullfile(pwd,'MotorControl.prj'));
+            runprocess(Force = false, RerunErroredTask = false, RerunFailedTask= false, ExitInBatchMode= true, GenerateJUnitForProcess=true);
+            
 
-      - name: Generate Process Advisor PDF report
+      - name: Generate PDF
+
         if: always()
         uses: matlab-actions/run-command@v3
         with:
           command: |
-            openProject(fullfile(pwd, 'MotorControl.prj'));
-            report = padv.ProcessAdvisorReportGenerator(Format="pdf", OutputPath=fullfile(pwd, "PA_Results", "ProcessAdvisorReport"));
+            openProject(fullfile(pwd,'MotorControl.prj'));
+            report=padv.ProcessAdvisorReportGenerator(Format="pdf", OutputPath=fullfile(pwd, "PA_Results", "ProcessAdvisorReport")));
             report.generateReport();
-
-      - name: Upload Process Advisor results
+      - name: Upload Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: process-advisor-results
+          name: Process-advisor-results
           path: |
             PA_Results/**
             **/*junit*.xml
             **/junit*.xml
-          if-no-files-found: warn
+          if-file-not-found: war
+
+
