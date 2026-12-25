@@ -2,9 +2,9 @@ name: Process Advisor CI
 
 on:
   push:
-    branches: [main, Dev, testabhi]
+    branches: [main, Dev, test]
   pull_request:
-    branches: [main, Dev, testabhi]
+    branches: [main, Dev, test]
   workflow_dispatch:
 
 env:
