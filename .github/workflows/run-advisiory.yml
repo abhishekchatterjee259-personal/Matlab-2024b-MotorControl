@@ -66,8 +66,9 @@ jobs:
         with:
           command: |
             openProject(fullfile(pwd,'MotorControl.prj'));
-            report=padv.ProcessAdvisorReportGenerator(Format="pdf", OutputPath=fullfile(pwd, "PA_Results", "ProcessAdvisorReport")));
+            report=padv.ProcessAdvisorReportGenerator(Format="pdf", OutputPath=fullfile(pwd, "PA_Results", "ProcessAdvisorReport"));
             report.generateReport();
+
       - name: Upload Artifacts
         if: always()
         uses: actions/upload-artifact@v4
