@@ -1,4 +1,4 @@
-name: Process Advisor CI/CDEF
+name: Process Advisor CI/CT
 
 on:
   push:
